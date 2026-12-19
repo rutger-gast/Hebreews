@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1f3a5f">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Hebreeuws oefenen</title>
@@ -85,6 +85,16 @@ nav button.on{color:var(--accent);font-weight:600}
 .qpron{font-size:22px}
 .hintbtn{font-size:14px;color:var(--accent2);text-decoration:underline;padding:6px}
 .speak{font-size:22px;padding:4px 10px;border-radius:10px;background:#efe8d8}
+.qtools{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+/* typen: compacte kaart, zodat woord en invoerveld samen boven het toetsenbord passen */
+.typing .qcard{min-height:0;padding:10px 14px;gap:2px;margin-bottom:10px}
+.typing .qlabel{display:none}
+.typing .qhe{font-size:52px;line-height:1.2}
+.typing .qnl{font-size:24px}
+.typing .qpron{font-size:19px}
+.typing .tin{padding:12px}
+.kb .ptop{padding:6px 16px}
+.kb .typing .qhe{font-size:44px}
 .opts{display:grid;gap:10px}
 .opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;font-size:18px;text-align:center;min-height:56px}
 .opt.he{font-size:34px;padding:8px}
@@ -1442,6 +1452,7 @@ function next(){
   updateTop();
   if(SES.pos>=SES.queue.length) return finish(false);
   const q = SES.queue[SES.pos];
+  $('#stage').classList.toggle('typing', q.type==='type');
   ({intro:renderIntro, flash:renderFlash, mc:renderMC, type:renderType})[q.type](q);
 }
 function requeue(q, type){
@@ -1455,7 +1466,7 @@ function promptHtml(q){
   const w=q.w;
   if(q.dir==='he'){
     const hint = S.settings.hint ? `<div class="qpron pron">${w.pron}</div>` : `<button class="hintbtn" onclick="this.outerHTML='<div class=\\'qpron pron\\'>'+byId['${w.id}'].pron+'</div>'">toon uitspraak</button>`;
-    return `<div class="qlabel">Wat betekent</div><div class="qhe he" lang="he">${w.he}</div>${hint}${speakBtn(w)}`;
+    return `<div class="qlabel">Wat betekent</div><div class="qhe he" lang="he">${w.he}</div><div class="qtools">${hint}${speakBtn(w)}</div>`;
   }
   return `<div class="qlabel">Hoe zeg je in het Hebreeuws</div><div class="qnl">${esc(w.nl)}</div>`;
 }
@@ -1521,6 +1532,7 @@ function renderType(q){
     <div style="height:10px"></div><button class="btn" id="chk">Controleer</button>
     <button class="hintbtn" id="idk" style="display:block;margin:8px auto">Ik weet het niet</button><div id="fbx"></div>`;
   const inp=$('#tin'); setTimeout(()=>inp.focus(),50);
+  inp.onfocus=()=>setTimeout(()=>{ if(document.activeElement===inp) inp.scrollIntoView({block:'center'}); },300);
   const go=(skip)=>{
     if(inp.disabled) return;
     if(!skip && !inp.value.trim()) return;
@@ -1641,6 +1653,11 @@ function confetti(){
 
 bindSettings();
 show('home');
+// Toetsenbord open? Dan nog compacter (visualViewport krimpt op Android/iOS)
+if(window.visualViewport){
+  const kbCheck=()=>document.body.classList.toggle('kb', visualViewport.height < window.screen.height*0.6);
+  visualViewport.addEventListener('resize', kbCheck); kbCheck();
+}
 // Offline werken als de app via GitHub Pages (http/https) geopend is
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
