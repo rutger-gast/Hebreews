@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+bron/out.html
+.DS_Store

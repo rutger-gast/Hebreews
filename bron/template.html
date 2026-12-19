@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Hebreeuws oefenen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f6f1e7; --card:#fffdf8; --ink:#1d2433; --muted:#6b7385; --line:#e4dccb;
+  --accent:#1f3a5f; --accent2:#2f5d8f; --gold:#c8962e;
+  --new:#b8bfcc; --learn:#e0913a; --good:#4f9d69; --master:#2f6fb5;
+  --ok:#2e8b57; --bad:#c0392b; --okbg:#e5f4ea; --badbg:#fbe9e7;
+  --radius:16px;
+  --he:"Noto Serif Hebrew","Noto Sans Hebrew","SBL Hebrew","Ezra SIL","Taamey Frank CLM","Times New Roman",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+input{font:inherit}
+.he{font-family:var(--he);direction:rtl;unicode-bidi:isolate}
+.pron{color:var(--muted);font-style:italic}
+.pron b{color:var(--accent);font-style:normal}
+.pron u{text-underline-offset:3px;text-decoration-thickness:2px}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+.hidden{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+h1{font-size:22px;margin:4px 0 2px}
+h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--muted);font-size:14px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.btn{display:block;width:100%;padding:15px 16px;border-radius:14px;background:var(--accent);color:#fff;font-weight:600;font-size:17px;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:#e9e2d2;color:var(--ink)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* top stats */
+.top{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center}
+.lvl{display:flex;align-items:center;gap:10px}
+.lvlbadge{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-family:var(--he)}
+.xpbar{height:8px;background:#e9e2d2;border-radius:6px;overflow:hidden;margin-top:4px;min-width:110px}
+.xpbar>div{height:100%;background:linear-gradient(90deg,var(--gold),#e6b84f);border-radius:6px;transition:width .5s}
+.stat{text-align:center;font-size:12px;color:var(--muted)}
+.stat b{display:block;font-size:20px;color:var(--ink)}
+.ring{position:relative;width:52px;height:52px}
+.ring svg{transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+/* mastery bar */
+.mbar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#eee;margin:8px 0}
+.mbar div{transition:width .5s}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left}
+.tile .ic{font-size:24px}
+.tile b{display:block;margin-top:4px}
+.tile span{font-size:13px;color:var(--muted)}
+.hardlist .w{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.hardlist .w:last-child{border-bottom:none}
+.hardlist .he{font-size:24px}
+/* nav */
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;padding:6px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .ic{font-size:22px;line-height:1}
+nav button.on{color:var(--accent);font-weight:600}
+/* practice */
+#practice{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;padding-bottom:20px}
+.ptop{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.pbar{flex:1;height:12px;background:#e9e2d2;border-radius:8px;overflow:hidden}
+.pbar>div{height:100%;background:var(--good);transition:width .3s}
+.combo{font-weight:700;color:var(--gold);min-width:44px;text-align:right}
+.qcard{min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:24px 16px}
+.qlabel{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.qhe{font-size:64px;line-height:1.3}
+.qnl{font-size:28px;font-weight:600}
+.qpron{font-size:22px}
+.hintbtn{font-size:14px;color:var(--accent2);text-decoration:underline;padding:6px}
+.speak{font-size:22px;padding:4px 10px;border-radius:10px;background:#efe8d8}
+.opts{display:grid;gap:10px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;font-size:18px;text-align:center;min-height:56px}
+.opt.he{font-size:34px;padding:8px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{opacity:1}
+.tin{width:100%;padding:15px;border:2px solid var(--line);border-radius:14px;font-size:20px;background:var(--card);text-align:center}
+.tin:focus{outline:none;border-color:var(--accent2)}
+.fb{border-radius:14px;padding:14px;margin-top:12px}
+.fb.ok{background:var(--okbg);color:#1d5e3a}
+.fb.bad{background:var(--badbg);color:#8a271c}
+.fb .ans{color:var(--ink);margin-top:6px;text-align:center}
+.fb .ans .he{font-size:30px}
+.grade{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grade button{padding:14px 6px;border-radius:12px;font-weight:600;color:#fff}
+.g-again{background:var(--bad)}.g-hard{background:var(--learn)}.g-good{background:var(--ok)}
+.flip{perspective:1000px}
+.boxes{display:inline-flex;gap:2px;vertical-align:middle}
+.boxes i{width:6px;height:12px;border-radius:2px;background:#e1dacb}
+.boxes i.f{background:var(--good)}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%) translateY(-250%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;z-index:50;transition:transform .35s;max-width:90%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+/* word list */
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin-bottom:10px}
+.wl .w{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.wl .w .he{font-size:26px;min-width:70px;text-align:right}
+.wl .nl{font-weight:500}
+.wl .meta{font-size:12px;color:var(--muted);text-align:right}
+/* badges */
+.badges{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center;font-size:12px}
+.badge .ic{font-size:32px;display:block;filter:grayscale(1);opacity:.35}
+.badge b{display:block;font-size:13px;margin-top:4px}
+.badge.got .ic{filter:none;opacity:1}
+.badge.got{border-color:var(--gold);background:#fff8e6}
+/* end */
+.big{font-size:48px;font-weight:800;color:var(--accent)}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+.setrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:12px}
+.setrow:last-child{border-bottom:none}
+select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.mbar.sm{height:8px;margin:6px 0 8px}
+.les{padding:10px 0;border-bottom:1px solid var(--line)}
+.les:last-child{border-bottom:none}
+.les.off{opacity:.5}
+.les .chip{font-size:13px;padding:5px 10px}
+.warn{background:#fff3cd;border:1px solid #f0d78c;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<!-- ============ START ============ -->
+<section id="v-home" class="wrap">
+  <div class="card top">
+    <div class="lvl">
+      <div class="lvlbadge" id="lvlLetter">א</div>
+      <div>
+        <div><b id="lvlName">Niveau 1</b></div>
+        <div class="sub" id="xpText">0 XP</div>
+        <div class="xpbar"><div id="xpFill" style="width:0"></div></div>
+      </div>
+    </div>
+    <div class="stat"><b id="streakNum">0</b>🔥 dagen</div>
+    <div class="ring" title="Dagdoel">
+      <svg width="52" height="52"><circle cx="26" cy="26" r="22" stroke="#e9e2d2" stroke-width="6" fill="none"/><circle id="goalArc" cx="26" cy="26" r="22" stroke="#4f9d69" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2"/></svg>
+      <span id="goalTxt">0/30</span>
+    </div>
+  </div>
+
+  <div id="storageWarn" class="warn hidden">Deze browser kan je voortgang hier niet bewaren. Open het bestand in Chrome, of gebruik "Voortgang opslaan als bestand" bij Instellingen.</div>
+
+  <button class="btn" id="startSmart" style="margin-bottom:14px">Slim oefenen<small id="smartInfo"></small></button>
+  <div class="card">
+    <div class="row between"><h2 style="margin:0">Jouw woordenschat</h2><span class="sub" id="chapLabel"></span></div>
+    <div class="mbar" id="mbar"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="tiles" style="margin-bottom:14px">
+    <button class="tile" data-mode="flash"><div class="ic">🃏</div><b>Flashcards</b><span>Zelf beoordelen</span></button>
+    <button class="tile" data-mode="mc"><div class="ic">🔘</div><b>Meerkeuze</b><span>Kies uit vier</span></button>
+    <button class="tile" data-mode="type"><div class="ic">⌨️</div><b>Typen</b><span>Typ de betekenis</span></button>
+    <button class="tile" data-mode="hard"><div class="ic">🎯</div><b>Moeilijke woorden</b><span id="hardCount">Extra training</span></button>
+  </div>
+
+  <div class="card" id="lesCard">
+    <h2>Per les</h2>
+    <p class="sub" style="margin-top:0">Nieuwe woorden komen les voor les. Ken je een les al? Tik op "Ken ik al", dan worden die woorden alleen nog overhoord in plaats van aangeleerd.</p>
+    <div id="lesList"></div>
+  </div>
+
+  <div class="card hardlist" id="hardCard">
+    <h2>Heeft extra training nodig</h2>
+    <div id="hardList"></div>
+  </div>
+</section>
+
+<!-- ============ WOORDEN ============ -->
+<section id="v-words" class="wrap hidden">
+  <h1>Woorden</h1>
+  <p class="sub" style="margin-top:0">Tik op een woord om het uit te laten spreken (als je toestel Hebreeuwse spraak heeft).</p>
+  <input class="search" id="search" placeholder="Zoek in Nederlands, Hebreeuws of uitspraak…">
+  <div class="chips" id="filterChips" style="margin-bottom:8px"></div>
+  <select id="lesSel" style="margin-bottom:10px;width:100%"></select>
+  <div class="card wl" id="wordList"></div>
+</section>
+
+<!-- ============ BADGES ============ -->
+<section id="v-badges" class="wrap hidden">
+  <h1>Beloningen</h1>
+  <div class="card">
+    <div class="row between"><div><div class="sub">Totaal</div><b id="bXp">0 XP</b></div><div><div class="sub">Antwoorden</div><b id="bAns">0</b></div><div><div class="sub">Langste reeks</div><b id="bBest">0 dagen</b></div></div>
+  </div>
+  <div class="badges" id="badgeGrid"></div>
+  <div class="card" style="margin-top:14px">
+    <h2>Niveaus</h2>
+    <div class="sub">Met XP klim je door het alef-bet: van <span class="he">א</span> alef naar <span class="he">ת</span> taw. Een goed antwoord geeft 10 XP, elke 5 goed op rij geeft een bonus, en een foutloze ronde nog eens 30 XP.</div>
+  </div>
+</section>
+
+<!-- ============ INSTELLINGEN ============ -->
+<section id="v-settings" class="wrap hidden">
+  <h1>Instellingen</h1>
+  <div class="card">
+    <div class="setrow"><span>Kaarten per ronde</span><select id="sLen"><option>10</option><option>15</option><option>20</option><option>30</option></select></div>
+    <div class="setrow"><span>Nieuwe woorden per ronde</span><select id="sNew"><option>3</option><option>5</option><option>7</option><option>10</option><option>15</option></select></div>
+    <div class="setrow"><span>Dagdoel (antwoorden)</span><select id="sGoal"><option>20</option><option>30</option><option>50</option><option>80</option></select></div>
+    <div class="setrow"><span>Uitspraak meteen tonen bij Hebreeuws</span><input type="checkbox" id="sHint"></div>
+    <div class="setrow"><span>Uitspreken (moderne Israëlische stem, indien aanwezig)</span><input type="checkbox" id="sTts"></div>
+  </div>
+  <div class="card">
+    <h2>Welke lessen oefenen</h2>
+    <div id="chapList"></div>
+  </div>
+  <div class="card">
+    <h2>Voortgang bewaren</h2>
+    <p class="sub" style="margin-top:0">Je voortgang staat alleen op dit toestel, in deze browser. Sla hem af en toe op als bestand, dan kun je hem altijd terugzetten (ook op een nieuwe telefoon).</p>
+    <button class="btn sec" id="exportBtn">Voortgang opslaan als bestand</button>
+    <div style="height:8px"></div>
+    <button class="btn sec" id="importBtn">Voortgang terugzetten uit bestand</button>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    <div style="height:8px"></div>
+    <button class="btn ghost" id="resetBtn" style="color:var(--bad)">Alle voortgang wissen</button>
+  </div>
+  <div class="card">
+    <h2>Zo lees je de transcriptie</h2>
+    <p class="sub" style="margin:0">Volgens de transcriptieregels van Luce/CRC. De lettergreep met de klemtoon staat in <b style="color:var(--accent)">vet</b>.<br>
+    <b>’</b> = א, <b>‘</b> = ע (allebei niet uitgesproken) · <b>q</b> = ק · <b>š</b> = שׁ (sj) · <b>s</b> = ס/שׂ · <b>ts</b> = צ · <b>ch</b> = ח · <b>j</b> = י · <b>w</b> = ו<br>
+    <b>b</b>, <b>k</b>, <b>p</b> = ב, כ, פ met dagesj; onderstreept (<u>b</u>, <u>k</u>, <u>p</u>) = zonder dagesj: uitgesproken als v, ch, f.<br>
+    Verdubbelde medeklinker = dagesj forte. Een kleine letter boven de regel (<b>ᵉ</b>, <b>ᵃ</b>) = vervluchtigde klinker (sjwa mobile, chatef).</p>
+  </div>
+</section>
+
+<nav>
+  <button data-view="home" class="on"><span class="ic">🏠</span>Start</button>
+  <button data-view="words"><span class="ic">📖</span>Woorden</button>
+  <button data-view="badges"><span class="ic">🏆</span>Beloningen</button>
+  <button data-view="settings"><span class="ic">⚙️</span>Instellingen</button>
+</nav>
+
+<!-- ============ OEFENEN ============ -->
+<section id="practice" class="hidden">
+  <div class="ptop">
+    <button id="quitBtn" style="font-size:24px;padding:4px 8px" aria-label="Stoppen">✕</button>
+    <div class="pbar"><div id="pFill" style="width:0"></div></div>
+    <div class="combo" id="combo"></div>
+  </div>
+  <div class="wrap" id="stage" style="padding-top:0"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+<canvas id="confetti" class="hidden"></canvas>
+
+<script>
+/* =====================================================================
+   WOORDENLIJSTEN
+   Een nieuw hoofdstuk toevoegen: voeg een object toe aan CHAPTERS met
+   id, titel en words: [Nederlands, Hebreeuws, uitspraak, extra geaccepteerde
+   antwoorden bij typen, lesnummer]. Nieuwe woorden komen in lesvolgorde.
+   Voortgang per woord blijft bewaard.
+   ===================================================================== */
+const CHAPTERS = /*DATA*/;
+
+/* ============================ opslag ============================ */
+const KEY = 'hebreeuws-oefen-v1';
+const DAY = 86400000, MIN = 60000;
+const INTERVALS = [0, 10*MIN, 1*DAY, 3*DAY, 7*DAY, 21*DAY]; // vakje 0..5
+let storageOk = true;
+function defaults(){
+  return {words:{}, xp:0, days:{}, streak:{count:0,last:null,best:0}, badges:{},
+    totals:{answers:0,correct:0,sessions:0,typed:0,bestCombo:0},
+    settings:{len:15,newPer:7,goal:30,hint:false,tts:true,dir:'mix',chapters:CHAPTERS.map(c=>c.id), offLessons:[]}};
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    const d = defaults();
+    if(!raw) return d;
+    const s = JSON.parse(raw);
+    return Object.assign(d, s, {settings:Object.assign(d.settings, s.settings||{}), totals:Object.assign(d.totals, s.totals||{}), streak:Object.assign(d.streak, s.streak||{})});
+  }catch(e){ storageOk=false; return defaults(); }
+}
+let S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ storageOk=false; } }
+try{ localStorage.setItem(KEY+'-t','1'); localStorage.removeItem(KEY+'-t'); }catch(e){ storageOk=false; }
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+/* ============================ woorden ============================ */
+const WORDS = [];
+CHAPTERS.forEach(ch => ch.words.forEach((w,i) => WORDS.push({
+  id: ch.id+':'+w[1], ch: ch.id, i, nl: w[0], he: w[1], pron: w[2], extra: w[3]||[], les: w[4]||1, lk: ch.id+':'+(w[4]||1)
+})));
+const byId = Object.fromEntries(WORDS.map(w=>[w.id,w]));
+const LESSONS = []; // [{lk, ch, n, title}]
+WORDS.forEach(w=>{ if(!LESSONS.some(l=>l.lk===w.lk)) LESSONS.push({lk:w.lk, ch:w.ch, n:w.les, title:(CHAPTERS.length>1?w.ch+' · ':'')+'Les '+w.les}); });
+let lessonFocus = null; // tijdelijk alleen één les oefenen
+function activeWords(){ return WORDS.filter(w=>S.settings.chapters.includes(w.ch) && !S.settings.offLessons.includes(w.lk) && (!lessonFocus || w.lk===lessonFocus)); }
+function prog(w){ return S.words[w.id] || {box:0,due:0,seen:0,ok:0,bad:0,lapses:0,last:0}; }
+function status(w){
+  const p = prog(w);
+  if(!p.seen) return 'new';
+  if(p.box>=5) return 'master';
+  if(p.box>=3) return 'good';
+  return 'learn';
+}
+function isHard(w){
+  const p = prog(w);
+  if(!p.seen) return false;
+  const n = p.ok+p.bad;
+  return (p.lapses>=2 && p.box<4) || (n>=3 && p.ok/n < 0.7) || (p.bad>0 && p.box<=1);
+}
+function hardness(w){ const p=prog(w); const n=p.ok+p.bad||1; return p.lapses*2 + p.bad/n*5 - p.box; }
+const STAT = {new:['Nieuw','var(--new)'], learn:['Aan het leren','var(--learn)'], good:['Goed','var(--good)'], master:['Beheerst','var(--master)']};
+
+/* ============================ helpers ============================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const today = (t=Date.now()) => { const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function toast(msg, ms=2600){ const t=$('#toast'); t.innerHTML=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'), ms); }
+function vibrate(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+
+/* ---- antwoorden vergelijken ---- */
+function norm(s){
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[.!?…"'’`]/g,'').replace(/\s+/g,' ').trim();
+}
+function lev(a,b){
+  const m=a.length,n=b.length; if(Math.abs(m-n)>2) return 9;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur; }
+  return prev[n];
+}
+function meaningAnswers(w){
+  const out = new Set();
+  const base = w.nl.replace(/\((voorzetsel|telwoord[^)]*|coll\.|vr enk|verbinder|ontkenning|versterking|m\/vr)\)/g,'');
+  base.split(/[,;\/]|\+ ?inf:?/).forEach(part=>{
+    part = part.trim(); if(!part || part==='-') return;
+    out.add(norm(part.replace(/\([^)]*\)/g,'')));            // zonder haakjes-deel
+    out.add(norm(part.replace(/[()]/g,'')));                 // haakjes-deel erbij
+    out.add(norm(part.replace(/\(([^)]*)\)/g,' $1 ')));
+  });
+  w.extra.forEach(x=>out.add(norm(x)));
+  out.add(norm(w.nl));
+  return [...out].map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x.length>0);
+}
+function checkMeaning(w, input){
+  const a = norm(input); if(!a) return false;
+  const opts = meaningAnswers(w);
+  // ook meerdere antwoorden gescheiden door komma accepteren als minstens één klopt
+  const parts = a.split(/[,\/;]| en /).map(s=>s.trim()).filter(Boolean);
+  return parts.some(p => opts.some(o => o===p || (o.length>=5 && lev(o,p)<=1) || (o.length>=9 && lev(o,p)<=2)));
+}
+function normPron(s){
+  return s.toLowerCase().replace(/<\/?[bu]>/g,'').replace(/š/g,'sj').replace(/ᵃ/g,'a').replace(/ᵉ/g,'e').normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[^a-z]/g,'').replace(/aa/g,'a').replace(/ee/g,'e').replace(/oo/g,'o').replace(/(.)\1/g,'$1');
+}
+function checkPron(w, input){
+  const a = normPron(input); if(!a) return false;
+  return w.pron.split('/').some(p=>{
+    const o = normPron(p);
+    const o2 = normPron(p.replace(/ᵉ/g,''));
+    return [o,o2].some(x => x===a || (x.length>=4 && lev(x,a)<=1));
+  });
+}
+
+/* ---- spraak ---- */
+let heVoice = null;
+function findVoice(){ if(!('speechSynthesis' in window)) return; heVoice = speechSynthesis.getVoices().find(v=>/^(he|iw)/i.test(v.lang)) || null; }
+if('speechSynthesis' in window){ findVoice(); speechSynthesis.onvoiceschanged = findVoice; }
+function canSpeak(){ return S.settings.tts && heVoice; }
+function speak(text){
+  if(!canSpeak()) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.split('/')[0].trim()); u.voice=heVoice; u.lang=heVoice.lang; u.rate=0.8;
+  speechSynthesis.speak(u);
+}
+const speakBtn = w => canSpeak() ? `<button class="speak" onclick="event.stopPropagation();speak(byId['${w.id}'].he)" aria-label="Uitspreken">🔊</button>` : '';
+
+/* ============================ niveaus & badges ============================ */
+const LETTERS = [['א','alef'],['ב','bet'],['ג','gimel'],['ד','dalet'],['ה','he'],['ו','waw'],['ז','zajin'],['ח','chet'],['ט','tet'],['י','jod'],['כ','kaf'],['ל','lamed'],['מ','mem'],['נ','noen'],['ס','samech'],['ע','ajin'],['פ','pe'],['צ','tsade'],['ק','qof'],['ר','resj'],['שׁ','sjin'],['ת','taw']];
+const lvlXp = n => 50*n*(n-1); // XP nodig voor niveau n
+function level(xp){ let n=1; while(n<LETTERS.length && xp>=lvlXp(n+1)) n++; return n; }
+
+function countStatus(){ const c={new:0,learn:0,good:0,master:0}; activeWords().forEach(w=>c[status(w)]++); return c; }
+function chapterDone(id){ const ws=WORDS.filter(w=>w.ch===id); return ws.length && ws.every(w=>prog(w).box>=3); }
+const BADGES = [
+  {id:'first', ic:'🌱', t:'Eerste stap', d:'Rond je eerste ronde af', ok:()=>S.totals.sessions>=1},
+  {id:'w10', ic:'📗', t:'10 woorden', d:'10 woorden op "goed"', ok:()=>WORDS.filter(w=>prog(w).box>=3).length>=10},
+  {id:'w25', ic:'📘', t:'25 woorden', d:'25 woorden op "goed"', ok:()=>WORDS.filter(w=>prog(w).box>=3).length>=25},
+  {id:'w50', ic:'📚', t:'50 woorden', d:'50 woorden op "goed"', ok:()=>WORDS.filter(w=>prog(w).box>=3).length>=50},
+  {id:'h1', ic:'📜', t:'Hoofdstuk 1', d:'Alle woorden van H1 op "goed"', ok:()=>chapterDone('H1')},
+  {id:'m25', ic:'💎', t:'Meester', d:'25 woorden beheerst', ok:()=>WORDS.filter(w=>prog(w).box>=5).length>=25},
+  {id:'all', ic:'👑', t:'Alles beheerst', d:'Alle woorden beheerst', ok:()=>activeWords().every(w=>prog(w).box>=5)},
+  {id:'s3', ic:'🔥', t:'3 dagen', d:'3 dagen op rij geoefend', ok:()=>S.streak.best>=3},
+  {id:'s7', ic:'🕯️', t:'Een week', d:'7 dagen op rij', ok:()=>S.streak.best>=7},
+  {id:'s30', ic:'🌳', t:'Een maand', d:'30 dagen op rij', ok:()=>S.streak.best>=30},
+  {id:'perfect', ic:'⭐', t:'Foutloos', d:'Ronde van 10+ zonder fout', ok:()=>S.totals.perfect>=1},
+  {id:'combo20', ic:'⚡', t:'Op dreef', d:'20 goed op rij', ok:()=>S.totals.bestCombo>=20},
+  {id:'goal', ic:'🎯', t:'Dagdoel', d:'Dagdoel gehaald', ok:()=>Object.values(S.days).some(n=>n>=S.settings.goal)},
+  {id:'typist', ic:'⌨️', t:'Typist', d:'50 keer goed getypt', ok:()=>S.totals.typed>=50},
+  {id:'a500', ic:'🏛️', t:'Volhouder', d:'500 antwoorden gegeven', ok:()=>S.totals.answers>=500},
+  {id:'morning', ic:'🌅', t:'Bóker tov', d:'Oefenen vóór 8 uur', ok:()=>S.totals.morning>=1},
+  {id:'night', ic:'🌙', t:'Lájla tov', d:'Oefenen na 22 uur', ok:()=>S.totals.night>=1},
+  {id:'lvl10', ic:'🎓', t:'Jod', d:'Niveau 10 bereikt', ok:()=>level(S.xp)>=10},
+];
+function checkBadges(){
+  const fresh=[];
+  BADGES.forEach(b=>{ if(!S.badges[b.id] && b.ok()){ S.badges[b.id]=Date.now(); fresh.push(b); } });
+  return fresh;
+}
+
+/* ============================ weergave start ============================ */
+function renderHome(){
+  const lv = level(S.xp), [L,name] = LETTERS[lv-1];
+  $('#lvlLetter').textContent = L;
+  $('#lvlName').textContent = `Niveau ${lv} · ${name}`;
+  const lo=lvlXp(lv), hi = lv<LETTERS.length ? lvlXp(lv+1) : lo+1;
+  $('#xpText').textContent = lv<LETTERS.length ? `${S.xp} XP · nog ${hi-S.xp} tot ${LETTERS[lv][1]}` : `${S.xp} XP · hoogste niveau!`;
+  $('#xpFill').style.width = Math.min(100,(S.xp-lo)/(hi-lo)*100)+'%';
+  // streak (verlopen als gisteren niet geoefend)
+  const st = S.streak, y = today(Date.now()-DAY);
+  $('#streakNum').textContent = (st.last===today()||st.last===y) ? st.count : 0;
+  const g = S.days[today()]||0, goal=S.settings.goal;
+  $('#goalTxt').textContent = `${Math.min(g,goal)}/${goal}`;
+  $('#goalArc').style.strokeDashoffset = 138.2*(1-Math.min(1,g/goal));
+  $('#storageWarn').classList.toggle('hidden', storageOk);
+
+  const c = countStatus(), tot = activeWords().length;
+  $('#mbar').innerHTML = ['master','good','learn','new'].map(k=>`<div style="width:${c[k]/tot*100}%;background:${STAT[k][1]}"></div>`).join('');
+  $('#legend').innerHTML = ['new','learn','good','master'].map(k=>`<div><span class="dot" style="background:${STAT[k][1]}"></span>${STAT[k][0]}: <b>${c[k]}</b></div>`).join('');
+  $('#chapLabel').textContent = `${c.good+c.master} van ${tot} goed`;
+
+  const now=Date.now(), aw=activeWords();
+  const due = aw.filter(w=>prog(w).seen && prog(w).due<=now).length;
+  const nw = aw.filter(w=>!prog(w).seen).length;
+  $('#smartInfo').textContent = due||nw ? `${due} te herhalen · ${Math.min(nw,S.settings.newPer)} nieuw` : 'Alles bijgewerkt: extra training';
+
+  const hard = aw.filter(isHard).sort((a,b)=>hardness(b)-hardness(a));
+  $('#hardCount').textContent = hard.length ? `${hard.length} woorden` : 'Nog geen';
+  $('#hardCard').classList.toggle('hidden', !hard.length);
+  renderLessons();
+  $('#hardList').innerHTML = hard.slice(0,6).map(w=>{ const p=prog(w); return `<div class="w"><div><div>${esc(w.nl)}</div><div class="pron">${w.pron}</div></div><div style="text-align:right"><div class="he" lang="he">${w.he}</div><div class="sub" style="font-size:12px">${p.ok} goed · ${p.bad} fout</div></div></div>`; }).join('');
+}
+
+function renderLessons(){
+  const all = WORDS.filter(w=>S.settings.chapters.includes(w.ch));
+  $('#lesList').innerHTML = LESSONS.filter(l=>S.settings.chapters.includes(l.ch)).map(l=>{
+    const ws = all.filter(w=>w.lk===l.lk), c={new:0,learn:0,good:0,master:0};
+    ws.forEach(w=>c[status(w)]++);
+    const off = S.settings.offLessons.includes(l.lk);
+    const pct = Math.round((c.good+c.master)/ws.length*100);
+    return `<div class="les ${off?'off':''}"><div class="row between"><b>${l.title}</b><span class="sub">${off?'uitgezet':pct+'% goed · '+ws.length+' woorden'}</span></div>
+      <div class="mbar sm">${['master','good','learn','new'].map(k=>`<div style="width:${c[k]/ws.length*100}%;background:${STAT[k][1]}"></div>`).join('')}</div>
+      <div class="row" style="gap:8px">${off?'':`<button class="chip" data-les="${l.lk}" data-act="go">▶ Oefen deze les</button>${c.new?`<button class="chip" data-les="${l.lk}" data-act="know">Ken ik al</button>`:''}`}</div></div>`;
+  }).join('');
+}
+function knowLesson(lk, btn){
+  if(!btn.dataset.armed){ btn.dataset.armed='1'; btn.textContent='Zeker? Tik nogmaals'; setTimeout(()=>{ if(btn.isConnected){ btn.dataset.armed=''; btn.textContent='Ken ik al'; } },4000); return; }
+  const now=Date.now(); let n=0;
+  WORDS.filter(w=>w.lk===lk && !prog(w).seen).forEach(w=>{ n++; S.words[w.id]=Object.assign(prog(w),{seen:1, box:2, due: now + Math.random()*3*DAY, last:now}); });
+  save(); renderHome(); toast(`${n} woorden als bekend gemarkeerd. Ze komen de komende dagen langs om te controleren.`,4000);
+}
+
+/* ============================ woordenlijst ============================ */
+let wFilter='all';
+function renderWords(){
+  const filters = [['all','Alle'],['new','Nieuw'],['learn','Leren'],['good','Goed'],['master','Beheerst'],['hard','Moeilijk']];
+  $('#filterChips').innerHTML = filters.map(([k,l])=>`<button class="chip ${wFilter===k?'on':''}" data-f="${k}">${l}</button>`).join('');
+  const sel=$('#lesSel'), cur=sel.value||'';
+  sel.innerHTML = '<option value="">Alle lessen</option>'+LESSONS.map(l=>`<option value="${l.lk}">${l.title}</option>`).join(''); sel.value=cur;
+  const q = norm($('#search').value||'');
+  const list = WORDS.filter(w=>S.settings.chapters.includes(w.ch) && (!cur || w.lk===cur)).filter(w=> wFilter==='all' || (wFilter==='hard'?isHard(w):status(w)===wFilter))
+    .filter(w=> !q || norm(w.nl).includes(q) || w.he.includes($('#search').value) || normPron(w.pron).includes(normPron(q)));
+  $('#wordList').innerHTML = list.length ? list.map(w=>{
+    const p=prog(w), s=status(w), n=p.ok+p.bad;
+    return `<div class="w" data-id="${esc(w.id)}"><div class="he" lang="he">${w.he}</div><div><div class="nl">${esc(w.nl)}</div><div class="pron">${w.pron}</div></div>
+      <div class="meta">Les ${w.les}<br><span class="dot" style="background:${STAT[s][1]}"></span>${STAT[s][0]}<br><span class="boxes">${[1,2,3,4,5].map(i=>`<i class="${p.box>=i?'f':''}"></i>`).join('')}</span>${n?`<br>${Math.round(p.ok/n*100)}% goed`:''}</div></div>`;
+  }).join('') : '<p class="sub">Geen woorden in deze selectie.</p>';
+}
+
+/* ============================ badges-scherm ============================ */
+function renderBadges(){
+  $('#bXp').textContent = S.xp+' XP';
+  $('#bAns').textContent = S.totals.answers;
+  $('#bBest').textContent = S.streak.best+' dagen';
+  $('#badgeGrid').innerHTML = BADGES.map(b=>`<div class="badge ${S.badges[b.id]?'got':''}"><span class="ic">${b.ic}</span><b>${b.t}</b>${b.d}</div>`).join('');
+}
+
+/* ============================ instellingen ============================ */
+function renderSettings(){
+  const st=S.settings;
+  $('#sLen').value=st.len; $('#sNew').value=st.newPer; $('#sGoal').value=st.goal; $('#sHint').checked=st.hint; $('#sTts').checked=st.tts;
+  $('#chapList').innerHTML = (CHAPTERS.length>1 ? CHAPTERS.map(c=>`<label class="setrow"><span><b>${esc(c.title)}</b> <span class="sub">(${c.words.length} woorden)</span></span><input type="checkbox" data-ch="${c.id}" ${st.chapters.includes(c.id)?'checked':''}></label>`).join('') : '')
+    + LESSONS.filter(l=>st.chapters.includes(l.ch)).map(l=>`<label class="setrow"><span>${l.title} <span class="sub">(${WORDS.filter(w=>w.lk===l.lk).length} woorden)</span></span><input type="checkbox" data-lk="${l.lk}" ${st.offLessons.includes(l.lk)?'':'checked'}></label>`).join('');
+}
+function bindSettings(){
+  const st=S.settings;
+  $('#sLen').onchange=e=>{st.len=+e.target.value;save();};
+  $('#sNew').onchange=e=>{st.newPer=+e.target.value;save();};
+  $('#sGoal').onchange=e=>{st.goal=+e.target.value;save();};
+  $('#sHint').onchange=e=>{st.hint=e.target.checked;save();};
+  $('#sTts').onchange=e=>{st.tts=e.target.checked;save(); if(st.tts && !heVoice) toast('Geen Hebreeuwse stem gevonden op dit toestel. Installeer eventueel Hebreeuws bij Google Spraakservices.',5000);};
+  $('#chapList').onchange=e=>{ const lk=e.target.dataset.lk;
+    if(lk){ st.offLessons = e.target.checked ? st.offLessons.filter(x=>x!==lk) : [...st.offLessons, lk];
+      if(!activeWords().length){ st.offLessons=st.offLessons.filter(x=>x!==lk); e.target.checked=true; toast('Kies minstens één les'); }
+      save(); return; }
+    const id=e.target.dataset.ch; if(!id) return;
+    st.chapters = e.target.checked ? [...new Set([...st.chapters,id])] : st.chapters.filter(c=>c!==id);
+    if(!st.chapters.length){ st.chapters=[id]; e.target.checked=true; toast('Kies minstens één hoofdstuk'); }
+    save(); renderSettings(); };
+  $('#exportBtn').onclick=()=>{
+    const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`hebreeuws-voortgang-${today()}.json`; document.body.appendChild(a); a.click(); a.remove();
+    toast('Voortgang opgeslagen in je Downloads');
+  };
+  $('#importBtn').onclick=()=>$('#importFile').click();
+  $('#importFile').onchange=e=>{
+    const f=e.target.files[0]; if(!f) return;
+    f.text().then(t=>{ const d=JSON.parse(t); if(!d.words) throw 0; localStorage.setItem(KEY,t); S=load(); renderSettings(); toast('Voortgang teruggezet ✔'); })
+      .catch(()=>toast('Dit bestand kon ik niet lezen'));
+    e.target.value='';
+  };
+  $('#resetBtn').onclick=()=>{
+    const b=$('#resetBtn');
+    if(b.dataset.armed){ S=defaults(); save(); b.dataset.armed=''; b.textContent='Alle voortgang wissen'; renderSettings(); toast('Voortgang gewist'); return; }
+    b.dataset.armed='1'; b.textContent='Zeker weten? Tik nogmaals om te wissen';
+    setTimeout(()=>{ b.dataset.armed=''; b.textContent='Alle voortgang wissen'; },4000);
+  };
+}
+
+/* ============================ navigatie ============================ */
+let view='home';
+function show(v){
+  view=v;
+  ['home','words','badges','settings'].forEach(x=>$('#v-'+x).classList.toggle('hidden',x!==v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  ({home:renderHome,words:renderWords,badges:renderBadges,settings:renderSettings})[v]();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
+$('#startSmart').onclick=()=>startSession('smart');
+$('#lesList').onclick=e=>{ const b=e.target.closest('[data-les]'); if(!b) return;
+  if(b.dataset.act==='go') startSession('smart', b.dataset.les); else knowLesson(b.dataset.les, b); };
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>startSession(t.dataset.mode));
+$('#search').oninput=renderWords; $('#lesSel').onchange=renderWords;
+$('#filterChips').onclick=e=>{ if(e.target.dataset.f){ wFilter=e.target.dataset.f; renderWords(); } };
+$('#wordList').onclick=e=>{ const r=e.target.closest('.w'); if(!r) return; const w=byId[r.dataset.id]; if(canSpeak()) speak(w.he); else toast(`<span class="he" style="font-size:26px">${w.he}</span> · ${w.pron}`); };
+
+/* ============================ sessie ============================ */
+let SES=null;
+function pickWords(mode){
+  const now=Date.now(), aw=activeWords(), len=S.settings.len;
+  if(mode==='hard'){
+    let h=aw.filter(isHard).sort((a,b)=>hardness(b)-hardness(a));
+    if(h.length<5) h = h.concat(aw.filter(w=>prog(w).seen && !h.includes(w)).sort((a,b)=>hardness(b)-hardness(a)));
+    return h.slice(0,len);
+  }
+  const due = aw.filter(w=>prog(w).seen && prog(w).due<=now).sort((a,b)=>prog(a).box-prog(b).box || prog(a).due-prog(b).due);
+  const fresh = aw.filter(w=>!prog(w).seen);
+  let pick = due.slice(0,len);
+  const nNew = Math.min(S.settings.newPer, len-pick.length);
+  pick = pick.concat(fresh.slice(0, Math.max(0,nNew)));
+  if(pick.length<len){ // extra training: zwakste woorden die nog niet aan de beurt zijn
+    const rest = aw.filter(w=>prog(w).seen && !pick.includes(w)).sort((a,b)=>prog(a).box-prog(b).box || hardness(b)-hardness(a));
+    pick = pick.concat(rest.slice(0,len-pick.length));
+  }
+  if(!pick.length) pick = fresh.slice(0,len);
+  return shuffle(pick);  // nieuwe woorden zijn al in lesvolgorde gekozen
+}
+// Alleen Hebreeuws → Nederlands (zet op 'mix' of 'nl' om ook de andere richting te oefenen)
+const DIRECTION = 'he';
+function dirFor(){ return DIRECTION==='mix' ? (Math.random()<.5?'he':'nl') : DIRECTION; }
+function qTypeFor(w, mode){
+  const p=prog(w);
+  if(mode==='flash') return 'flash';
+  if(mode==='mc') return 'mc';
+  if(mode==='type') return 'type';
+  if(!p.seen) return 'intro';
+  if(p.box<=1) return 'mc';
+  if(p.box===2) return Math.random()<.7?'mc':'type';
+  return Math.random()<.5?'mc':'type';
+}
+function startSession(mode, lk){
+  lessonFocus = lk || null;
+  const words = pickWords(mode);
+  lessonFocus = null;
+  if(!words.length){ toast('Er zijn nog geen moeilijke woorden. Ga eerst slim oefenen!'); return; }
+  const queue = words.map(w=>({w, type:qTypeFor(w,mode), dir:dirFor()}));
+  SES = {mode, lk, queue, pos:0, total:queue.length, firstDone:new Set(), wrongIds:new Set(), correct:0, answered:0, combo:0, xp:0, start:Date.now()};
+  $('#practice').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+  next();
+}
+function endPractice(){ $('#practice').classList.add('hidden'); document.body.style.overflow=''; SES=null; show('home'); }
+$('#quitBtn').onclick=()=>{ if(SES && SES.answered>0) finish(true); else endPractice(); };
+
+function updateTop(){
+  const done = SES.firstDone.size;
+  $('#pFill').style.width = (done/SES.total*100)+'%';
+  $('#combo').textContent = SES.combo>=3 ? `🔥${SES.combo}` : '';
+}
+function next(){
+  updateTop();
+  if(SES.pos>=SES.queue.length) return finish(false);
+  const q = SES.queue[SES.pos];
+  ({intro:renderIntro, flash:renderFlash, mc:renderMC, type:renderType})[q.type](q);
+}
+function requeue(q, type){
+  const at = Math.min(SES.queue.length, SES.pos+1+3+(Math.random()*3|0));
+  SES.queue.splice(at,0,{w:q.w, type: type||(q.type==='type'?'mc':q.type), dir:q.dir, retry:true});
+}
+function wordBlock(w, big=true){
+  return `<div class="he" lang="he" style="font-size:${big?40:30}px">${w.he}</div><div class="pron">${w.pron}</div><div style="font-weight:600">${esc(w.nl)}</div>`;
+}
+function promptHtml(q){
+  const w=q.w;
+  if(q.dir==='he'){
+    const hint = S.settings.hint ? `<div class="qpron pron">${w.pron}</div>` : `<button class="hintbtn" onclick="this.outerHTML='<div class=\\'qpron pron\\'>'+byId['${w.id}'].pron+'</div>'">toon uitspraak</button>`;
+    return `<div class="qlabel">Wat betekent</div><div class="qhe he" lang="he">${w.he}</div>${hint}${speakBtn(w)}`;
+  }
+  return `<div class="qlabel">Hoe zeg je in het Hebreeuws</div><div class="qnl">${esc(w.nl)}</div>`;
+}
+
+/* ---- intro: nieuw woord ---- */
+function renderIntro(q){
+  const w=q.w;
+  $('#stage').innerHTML = `<div class="card qcard"><div class="qlabel">✨ Nieuw woord</div><div class="qhe he" lang="he">${w.he}</div><div class="qpron pron">${w.pron}</div><div class="qnl">${esc(w.nl)}</div>${speakBtn(w)}</div>
+    <button class="btn" id="go">Onthouden, verder</button>`;
+  if(canSpeak()) setTimeout(()=>speak(w.he),300);
+  $('#go').onclick=()=>{
+    S.words[w.id] = Object.assign(prog(w), {seen:1, box:1, due:Date.now(), last:Date.now()});
+    addXp(2); save();
+    // straks overhoren met meerkeuze
+    SES.queue.splice(Math.min(SES.queue.length,SES.pos+1+2+(Math.random()*3|0)),0,{w, type:'mc', dir:dirFor()});
+    SES.pos++; next();
+  };
+}
+
+/* ---- flashcard ---- */
+function renderFlash(q){
+  const w=q.w;
+  $('#stage').innerHTML = `<div class="card qcard" id="fc">${promptHtml(q)}</div>
+    <button class="btn" id="flip">Toon antwoord</button>`;
+  $('#flip').onclick=()=>{
+    $('#fc').innerHTML = `<div class="qlabel">Antwoord</div>${wordBlock(w)}${speakBtn(w)}`;
+    $('#flip').outerHTML = `<p class="sub" style="text-align:center;margin:0 0 8px">Hoe ging het?</p><div class="grade"><button class="g-again" data-g="again">Wist ik niet</button><button class="g-hard" data-g="hard">Twijfel</button><button class="g-good" data-g="good">Wist ik</button></div>`;
+    if(canSpeak()) speak(w.he);
+    document.querySelector('.grade').onclick=e=>{ const g=e.target.dataset.g; if(!g) return; answer(q, g); SES.pos++; next(); };
+  };
+}
+
+/* ---- meerkeuze ---- */
+function distractors(w, n=3){
+  const mine = new Set(meaningAnswers(w));
+  const same = x => x.he===w.he || meaningAnswers(x).some(a=>mine.has(a));
+  let pool = activeWords().filter(x=>x!==w && !same(x));
+  if(pool.length<n) pool = WORDS.filter(x=>x!==w && !same(x));
+  // liefst woorden met een gelijke lengte/woordsoort voor meer uitdaging, maar wel gevarieerd
+  return shuffle(pool).slice(0,n);
+}
+function renderMC(q){
+  const w=q.w, opts=shuffle([w, ...distractors(w)]);
+  const heOpts = q.dir==='nl';
+  $('#stage').innerHTML = `<div class="card qcard">${promptHtml(q)}</div>
+    <div class="opts">${opts.map(o=>`<button class="opt ${heOpts?'he':''}" ${heOpts?'lang="he"':''} data-id="${esc(o.id)}">${heOpts?o.he:esc(o.nl)}</button>`).join('')}</div><div id="fbx"></div>`;
+  document.querySelector('.opts').onclick=e=>{
+    const b=e.target.closest('.opt'); if(!b || b.disabled) return;
+    const ok = b.dataset.id===w.id;
+    document.querySelectorAll('.opt').forEach(x=>{ x.disabled=true; if(x.dataset.id===w.id) x.classList.add('ok'); });
+    if(!ok) b.classList.add('bad');
+    if(heOpts) document.querySelectorAll('.opt').forEach(x=>{ x.innerHTML += `<div class="pron" style="font-size:14px;direction:ltr">${byId[x.dataset.id].pron}</div>`; });
+    answer(q, ok?'good':'again');
+    feedback(q, ok, !ok);
+  };
+}
+
+/* ---- typen ---- */
+function renderType(q){
+  const w=q.w, pron = q.dir==='nl';
+  $('#stage').innerHTML = `<div class="card qcard">${promptHtml(q)}</div>
+    <input class="tin" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${pron?'Typ de uitspraak, bv. a-ha-va':'Typ de betekenis'}">
+    <div style="height:10px"></div><button class="btn" id="chk">Controleer</button>
+    <button class="hintbtn" id="idk" style="display:block;margin:8px auto">Ik weet het niet</button><div id="fbx"></div>`;
+  const inp=$('#tin'); setTimeout(()=>inp.focus(),50);
+  const go=(skip)=>{
+    if(inp.disabled) return;
+    if(!skip && !inp.value.trim()) return;
+    const ok = !skip && (pron ? checkPron(w, inp.value) : checkMeaning(w, inp.value));
+    inp.disabled=true; inp.style.borderColor = ok?'var(--ok)':'var(--bad)';
+    $('#chk').classList.add('hidden'); $('#idk').classList.add('hidden');
+    if(ok && !q.retry) S.totals.typed++;
+    answer(q, ok?'good':'again');
+    feedback(q, ok, !ok && !skip);
+  };
+  $('#chk').onclick=()=>go(false);
+  $('#idk').onclick=()=>go(true);
+  inp.onkeydown=e=>{ if(e.key==='Enter') go(false); };
+}
+
+/* ---- feedback ---- */
+function feedback(q, ok, allowOverride){
+  const w=q.w;
+  const praise = ['Goed!','Prima!','Uitstekend!','Mooi zo!','Top!','Kol hakavod!'];
+  const box = document.getElementById('fbx');
+  box.innerHTML = `<div class="fb ${ok?'ok':'bad'}"><b>${ok? praise[Math.random()*praise.length|0]+` <span style="color:var(--gold)">+${q.lastXp||0} XP</span>` : 'Nog niet goed'}</b>
+     <div class="ans">${wordBlock(w,false)}</div>
+     ${allowOverride?'<button class="hintbtn" id="ovr">Ik had het toch goed</button>':''}</div>
+     <div style="height:10px"></div><button class="btn" id="nx">Verder</button>`;
+  if(canSpeak()) speak(w.he);
+  const go=()=>{ clearTimeout(SES.auto); SES.pos++; next(); };
+  $('#nx').onclick=go;
+  if($('#ovr')) $('#ovr').onclick=()=>{ undoLast(q); go(); };
+  if(ok && q.type==='mc') SES.auto = setTimeout(go, 1400);
+  setTimeout(()=>$('#nx') && $('#nx').scrollIntoView({behavior:'smooth',block:'end'}),50);
+}
+
+/* ---- beoordelen + spaced repetition ---- */
+function addXp(n){ S.xp+=n; SES && (SES.xp+=n); }
+function answer(q, g){
+  const w=q.w, now=Date.now(), first=!SES.firstDone.has(w.id) && !q.retry;
+  const p = Object.assign(prog(w), {seen:1, last:now});
+  const before = JSON.stringify(p);
+  const snap = {p:JSON.parse(before), xp:S.xp, sesXp:SES.xp, combo:SES.combo, correct:SES.correct, totals:Object.assign({},S.totals), days:S.days[today()]||0};
+  const ok = g!=='again';
+  S.totals.answers++; SES.answered++;
+  S.days[today()] = (S.days[today()]||0)+1;
+  const h=new Date().getHours(); if(h<8) S.totals.morning=(S.totals.morning||0)+1; if(h>=22) S.totals.night=(S.totals.night||0)+1;
+  let xp=0;
+  if(ok){
+    S.totals.correct++; SES.combo++; S.totals.bestCombo=Math.max(S.totals.bestCombo,SES.combo);
+    xp = q.retry ? 3 : (g==='hard'?6:10);
+    if(SES.combo>0 && SES.combo%5===0){ xp+=5; toast(`🔥 ${SES.combo} goed op rij! +5 bonus`,1500); }
+  } else { SES.combo=0; vibrate(80); }
+  if(first){
+    SES.firstDone.add(w.id);
+    if(ok){ p.ok++; SES.correct++; } else { p.bad++; SES.wrongIds.add(w.id); }
+    if(g==='good'){ p.box=Math.min(5,Math.max(1,p.box)+ (p.box===0?0:1)); p.due=now+INTERVALS[p.box]; }
+    else if(g==='hard'){ p.box=Math.max(1,p.box); p.due=now+INTERVALS[p.box]/2; }
+    else { if(p.box>=2) p.lapses++; p.box=1; p.due=now+INTERVALS[1]; }
+  } else if(!ok){ SES.wrongIds.add(w.id); }
+  if(!ok) requeue(q);              // fout? straks nog een keer in deze ronde
+  else if(g==='hard' && q.type==='flash' && first) requeue(q);
+  S.words[w.id]=p;
+  q.lastXp=xp; addXp(xp);
+  SES.last={q,snap};
+  updateTop(); save();
+}
+function undoLast(q){
+  const L=SES.last; if(!L || L.q!==q) return;
+  const s=L.snap;
+  const ri=SES.queue.findIndex((x,k)=>k>SES.pos && x.w===q.w && x.retry); if(ri>=0) SES.queue.splice(ri,1); // herhaling weghalen
+  // alles terug en daarna als goed tellen
+  S.words[q.w.id]=s.p; S.xp=s.xp; SES.xp=s.sesXp; SES.combo=s.combo; SES.correct=s.correct; S.totals=s.totals; S.days[today()]=s.days;
+  SES.firstDone.delete(q.w.id); SES.wrongIds.delete(q.w.id);
+  answer(q,'good');
+}
+
+/* ---- einde ronde ---- */
+function finish(early){
+  clearTimeout(SES.auto);
+  const s=SES, n=s.firstDone.size;
+  if(n===0){ endPractice(); return; }
+  S.totals.sessions++;
+  const perfect = !early && s.wrongIds.size===0 && n>=10;
+  if(!early){ addXp(20); }
+  if(perfect){ addXp(30); S.totals.perfect=(S.totals.perfect||0)+1; }
+  // streak
+  const t=today(), y=today(Date.now()-DAY), st=S.streak;
+  if(st.last!==t){ st.count = st.last===y ? st.count+1 : 1; st.last=t; }
+  st.best=Math.max(st.best,st.count);
+  const lvBefore = level(S.xp - s.xp);
+  const fresh = checkBadges(); save();
+  const lv = level(S.xp);
+  const pct = Math.round(s.correct/n*100);
+  const wrong=[...s.wrongIds].map(id=>byId[id]);
+  $('#pFill').style.width='100%';
+  $('#stage').innerHTML = `<div class="card" style="text-align:center">
+      <div style="font-size:44px">${perfect?'🌟':pct>=80?'🎉':pct>=50?'👍':'💪'}</div>
+      <h1>${early?'Ronde gestopt':perfect?'Foutloos!':'Ronde klaar!'}</h1>
+      <div class="big">${pct}%</div><div class="sub">${s.correct} van ${n} woorden in één keer goed</div>
+      <p><b style="color:var(--gold)">+${s.xp} XP</b> · 🔥 ${st.count} ${st.count===1?'dag':'dagen'} op rij · dagdoel ${Math.min(S.days[t],S.settings.goal)}/${S.settings.goal}</p>
+      ${lv>lvBefore?`<p style="font-size:18px">⬆️ Nieuw niveau: <span class="he" style="font-size:26px">${LETTERS[lv-1][0]}</span> <b>${LETTERS[lv-1][1]}</b></p>`:''}
+    </div>
+    ${fresh.length?`<div class="card"><h2>Nieuwe beloning${fresh.length>1?'en':''}!</h2><div class="badges">${fresh.map(b=>`<div class="badge got"><span class="ic">${b.ic}</span><b>${b.t}</b>${b.d}</div>`).join('')}</div></div>`:''}
+    ${wrong.length?`<div class="card hardlist"><h2>Hier ging het mis, die komen vaker terug</h2>${wrong.map(w=>`<div class="w"><div><div>${esc(w.nl)}</div><div class="pron">${w.pron}</div></div><div class="he" lang="he">${w.he}</div></div>`).join('')}</div>`:''}
+    <button class="btn" id="again">Nog een ronde</button><div style="height:8px"></div>
+    <button class="btn sec" id="home">Naar start</button>`;
+  $('#again').onclick=()=>{ const m=s.mode, lk=s.lk; SES=null; startSession(m, lk); };
+  $('#home').onclick=endPractice;
+  if(!early && pct>=70) confetti();
+}
+
+/* ---- confetti ---- */
+function confetti(){
+  const c=$('#confetti'), x=c.getContext('2d'); c.classList.remove('hidden');
+  c.width=innerWidth; c.height=innerHeight;
+  const cols=['#c8962e','#2f6fb5','#4f9d69','#e0913a','#1f3a5f'];
+  const ps=Array.from({length:120},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6,c:cols[Math.random()*5|0],a:Math.random()*6}));
+  let t=0; (function f(){ x.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillRect(-4,-2,8,4+p.r);x.restore();});
+    if(++t<180) requestAnimationFrame(f); else c.classList.add('hidden'); })();
+}
+
+bindSettings();
+show('home');
+// Offline werken als de app via GitHub Pages (http/https) geopend is
+if(location.protocol.startsWith('http') && 'serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
