@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Hebreeuws oefenen</title>
 <link rel="manifest" href="manifest.webmanifest">
+<script src="config.js"></script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -141,6 +142,9 @@ select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);b
 .les:last-child{border-bottom:none}
 .les.off{opacity:.5}
 .les .chip{font-size:13px;padding:5px 10px}
+.field{display:block;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;margin-bottom:8px}
+.linkbtn{display:block;margin:10px auto 0;color:var(--accent2);text-decoration:underline;font-size:14px}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0}
 .warn{background:#fff3cd;border:1px solid #f0d78c;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 </style>
 </head>
@@ -165,6 +169,8 @@ select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);b
   </div>
 
   <div id="storageWarn" class="warn hidden">Deze browser kan je voortgang hier niet bewaren. Open het bestand in Chrome, of gebruik "Voortgang opslaan als bestand" bij Instellingen.</div>
+
+  <button class="btn sec hidden" id="homeAcct" style="margin-bottom:14px;font-size:15px;font-weight:500">☁️ Maak een account of log in om je voortgang online te bewaren</button>
 
   <button class="btn" id="startSmart" style="margin-bottom:14px">Slim oefenen<small id="smartInfo"></small></button>
   <div class="card">
@@ -218,6 +224,31 @@ select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);b
 <!-- ============ INSTELLINGEN ============ -->
 <section id="v-settings" class="wrap hidden">
   <h1>Instellingen</h1>
+  <div class="card hidden" id="acctCard">
+    <h2>Account</h2>
+    <div id="acctOut">
+      <p class="sub" style="margin-top:0">Met een account wordt je voortgang online bewaard. Dan kun je op elk toestel verder oefenen, en raak je niets kwijt als je telefoon het begeeft. Wat je hier al geoefend hebt, gaat mee.</p>
+      <input class="field" id="aEmail" type="email" placeholder="E-mailadres" autocomplete="username" inputmode="email">
+      <input class="field" id="aPass" type="password" placeholder="Wachtwoord (minstens 6 tekens)" autocomplete="current-password">
+      <button class="btn" id="aLogin">Inloggen</button>
+      <div style="height:8px"></div>
+      <button class="btn sec" id="aSignup">Nieuw account maken</button>
+      <button class="linkbtn" id="aForgot">Wachtwoord vergeten?</button>
+      <p class="err" id="aOutErr"></p>
+    </div>
+    <div id="acctIn" class="hidden">
+      <p style="margin-top:0">Ingelogd als <b id="aWho"></b></p>
+      <p class="sub" id="aStatus"></p>
+      <button class="btn sec" id="aSyncNow">Nu bewaren</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" id="aLogout">Uitloggen</button>
+    </div>
+    <div id="acctNew" class="hidden">
+      <p class="sub" style="margin-top:0">Kies een nieuw wachtwoord.</p>
+      <input class="field" id="aNewPass" type="password" placeholder="Nieuw wachtwoord (minstens 6 tekens)" autocomplete="new-password">
+      <button class="btn" id="aSetPass">Wachtwoord bewaren</button>
+    </div>
+  </div>
   <div class="card">
     <div class="setrow"><span>Kaarten per ronde</span><select id="sLen"><option>10</option><option>15</option><option>20</option><option>30</option></select></div>
     <div class="setrow"><span>Nieuwe woorden per ronde</span><select id="sNew"><option>3</option><option>5</option><option>7</option><option>10</option><option>15</option></select></div>
@@ -231,7 +262,7 @@ select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);b
   </div>
   <div class="card">
     <h2>Voortgang bewaren</h2>
-    <p class="sub" style="margin-top:0">Je voortgang staat alleen op dit toestel, in deze browser. Sla hem af en toe op als bestand, dan kun je hem altijd terugzetten (ook op een nieuwe telefoon).</p>
+    <p class="sub" style="margin-top:0" id="localNote">Je voortgang staat alleen op dit toestel, in deze browser. Sla hem af en toe op als bestand, dan kun je hem altijd terugzetten (ook op een nieuwe telefoon).</p>
     <button class="btn sec" id="exportBtn">Voortgang opslaan als bestand</button>
     <div style="height:8px"></div>
     <button class="btn sec" id="importBtn">Voortgang terugzetten uit bestand</button>
@@ -288,19 +319,202 @@ function defaults(){
     totals:{answers:0,correct:0,sessions:0,typed:0,bestCombo:0},
     settings:{len:15,newPer:7,goal:30,hint:false,tts:true,dir:'mix',chapters:CHAPTERS.map(c=>c.id), offLessons:[]}};
 }
+function normalize(s){
+  const d = defaults();
+  if(!s) return d;
+  return Object.assign(d, s, {settings:Object.assign(d.settings, s.settings||{}), totals:Object.assign(d.totals, s.totals||{}), streak:Object.assign(d.streak, s.streak||{})});
+}
 function load(){
-  try{
-    const raw = localStorage.getItem(KEY);
-    const d = defaults();
-    if(!raw) return d;
-    const s = JSON.parse(raw);
-    return Object.assign(d, s, {settings:Object.assign(d.settings, s.settings||{}), totals:Object.assign(d.totals, s.totals||{}), streak:Object.assign(d.streak, s.streak||{})});
-  }catch(e){ storageOk=false; return defaults(); }
+  try{ const raw = localStorage.getItem(KEY); return normalize(raw ? JSON.parse(raw) : null); }
+  catch(e){ storageOk=false; return defaults(); }
 }
 let S = load();
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ storageOk=false; } }
+function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ storageOk=false; } }
+function save(){ S.changed = Date.now(); saveLocal(); scheduleSync(); }
 try{ localStorage.setItem(KEY+'-t','1'); localStorage.removeItem(KEY+'-t'); }catch(e){ storageOk=false; }
 if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+/* ===================== account + online opslag (Supabase) =====================
+   Instellen in config.js (url + publieke sleutel). Zonder config werkt de app
+   zoals vroeger, alleen met opslag op het toestel.                           */
+const SYNC = (window.HEB_SYNC && window.HEB_SYNC.url && window.HEB_SYNC.key)
+  ? {url:String(window.HEB_SYNC.url).replace(/\/+$/,''), key:window.HEB_SYNC.key} : null;
+const AKEY = 'hebreeuws-account';
+let AUTH = null; try{ AUTH = JSON.parse(localStorage.getItem(AKEY)||'null'); }catch(e){}
+const syncSt = {busy:false, again:false, last:0, err:''}; let syncTimer = null, recovery = false;
+function setAuth(a){ AUTH=a; try{ a ? localStorage.setItem(AKEY, JSON.stringify(a)) : localStorage.removeItem(AKEY); }catch(e){} }
+function sessionFrom(r, user){
+  const u = user || r.user;
+  return {access_token:r.access_token, refresh_token:r.refresh_token,
+    expires_at: r.expires_at ? r.expires_at*1000 : Date.now()+(+r.expires_in||3600)*1000, user:{id:u.id, email:u.email}};
+}
+async function sb(path, opts={}, auth=true){
+  const h = Object.assign({apikey:SYNC.key, 'Content-Type':'application/json'}, opts.headers||{});
+  if(auth){ await freshToken(); h.Authorization = 'Bearer '+AUTH.access_token; }
+  let r;
+  try{ r = await fetch(SYNC.url+path, Object.assign({}, opts, {headers:h})); }
+  catch(e){ const x=new Error('offline'); x.offline=true; throw x; }
+  const txt = await r.text(); let j=null; try{ j = txt ? JSON.parse(txt) : null; }catch(e){}
+  if(!r.ok){ const x=new Error((j&&(j.msg||j.error_description||j.message||j.error))||('HTTP '+r.status)); x.status=r.status; x.code=j&&(j.error_code||j.code); throw x; }
+  return j;
+}
+async function freshToken(){
+  if(!AUTH) throw new Error('niet ingelogd');
+  if(AUTH.expires_at - Date.now() > 60000) return;
+  try{
+    const r = await sb('/auth/v1/token?grant_type=refresh_token', {method:'POST', body:JSON.stringify({refresh_token:AUTH.refresh_token})}, false);
+    setAuth(sessionFrom(r, r.user||AUTH.user));
+  }catch(e){ if(!e.offline) e.relogin = true; throw e; }
+}
+function authMsg(e){
+  const m = (e.message||'').toLowerCase(), c = e.code||'';
+  if(e.offline) return 'Geen internetverbinding. Probeer het straks opnieuw.';
+  if(c==='invalid_credentials' || m.includes('invalid login')) return 'E-mailadres of wachtwoord klopt niet.';
+  if(c==='user_already_exists' || m.includes('already registered')) return 'Er is al een account met dit e-mailadres. Kies "Inloggen".';
+  if(c==='email_not_confirmed' || m.includes('not confirmed')) return 'Bevestig eerst je e-mailadres via de link in je mail.';
+  if(c==='weak_password' || m.includes('password')) return 'Kies een wachtwoord van minstens 6 tekens.';
+  if(c==='validation_failed' || m.includes('email')) return 'Dit e-mailadres klopt niet.';
+  if(e.status===429) return 'Even te veel pogingen. Wacht een paar minuten.';
+  return 'Dat lukte niet ('+e.message+').';
+}
+/* Twee voortgangen samenvoegen: per woord telt het laatst geoefende; tellers het hoogste. */
+function mergeProgress(a, b){
+  if((a.epoch||0)!==(b.epoch||0)) return (a.epoch||0)>(b.epoch||0) ? a : b;   // na wissen/terugzetten wint de nieuwste
+  const m = JSON.parse(JSON.stringify(a));
+  for(const [id,p] of Object.entries(b.words||{})){ const q=m.words[id]; if(!q || (p.last||0)>(q.last||0)) m.words[id]=p; }
+  m.xp = Math.max(a.xp||0, b.xp||0);
+  for(const k in (b.totals||{})) m.totals[k] = Math.max(m.totals[k]||0, b.totals[k]||0);
+  for(const k in (b.days||{})) m.days[k] = Math.max(m.days[k]||0, b.days[k]||0);
+  for(const k in (b.badges||{})) m.badges[k] = m.badges[k] ? Math.min(m.badges[k], b.badges[k]) : b.badges[k];
+  const sa=a.streak||{}, sbk=b.streak||{}, la=sa.last||'', lb=sbk.last||'';
+  m.streak = Object.assign({}, (lb>la || (lb===la && (sbk.count||0)>(sa.count||0))) ? sbk : sa);
+  m.streak.best = Math.max(sa.best||0, sbk.best||0);
+  if((b.changed||0) > (a.changed||0)) m.settings = JSON.parse(JSON.stringify(b.settings));
+  m.changed = Math.max(a.changed||0, b.changed||0);
+  return m;
+}
+function scheduleSync(ms=4000){ if(!SYNC||!AUTH) return; clearTimeout(syncTimer); syncTimer = setTimeout(()=>sync(), ms); }
+async function sync(){
+  if(!SYNC || !AUTH) return;
+  clearTimeout(syncTimer); syncTimer=null;
+  if(syncSt.busy){ syncSt.again=true; return; }
+  syncSt.busy=true; renderAcct();
+  try{
+    const uid = AUTH.user.id;
+    const rows = await sb('/rest/v1/progress?select=data&user_id=eq.'+encodeURIComponent(uid));
+    if(!AUTH || AUTH.user.id!==uid) return;
+    const local = (S.owner && S.owner!==uid) ? defaults() : S;   // voortgang van iemand anders hoort hier niet bij
+    const merged = (rows && rows[0] && rows[0].data) ? mergeProgress(normalize(local), normalize(rows[0].data)) : local;
+    merged.owner = uid;
+    const changedHere = JSON.stringify(merged)!==JSON.stringify(S);
+    S = merged; saveLocal();
+    await sb('/rest/v1/progress?on_conflict=user_id', {method:'POST', keepalive:true,
+      headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+      body:JSON.stringify({user_id:uid, data:S, updated_at:new Date().toISOString()})});
+    syncSt.last=Date.now(); syncSt.err='';
+    if(changedHere && $('#practice').classList.contains('hidden')) ({home:renderHome,words:renderWords,badges:renderBadges,settings:renderSettings})[view]();
+  }catch(e){
+    if(e.relogin){ setAuth(null); syncSt.err='Je bent uitgelogd. Log opnieuw in om online te bewaren.'; }
+    else syncSt.err = e.offline ? 'Offline: wordt bewaard zodra je weer internet hebt.' : authMsg(e);
+  }finally{
+    syncSt.busy=false; renderAcct();
+    if(syncSt.again){ syncSt.again=false; scheduleSync(500); }
+  }
+}
+function hhmm(t){ const d=new Date(t); return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }
+function renderAcct(){
+  const card=$('#acctCard'); if(!card) return;
+  card.classList.toggle('hidden', !SYNC);
+  $('#homeAcct').classList.toggle('hidden', !SYNC || !!AUTH);
+  if(!SYNC) return;
+  $('#acctOut').classList.toggle('hidden', !!AUTH || recovery);
+  $('#acctIn').classList.toggle('hidden', !AUTH || recovery);
+  $('#acctNew').classList.toggle('hidden', !recovery);
+  $('#localNote').textContent = AUTH
+    ? 'Je voortgang wordt online bewaard bij je account. Een bestand opslaan kan als extra reservekopie.'
+    : 'Zonder account staat je voortgang alleen op dit toestel, in deze browser. Sla hem af en toe op als bestand, dan kun je hem altijd terugzetten (ook op een nieuwe telefoon).';
+  $('#aOutErr').textContent = (!AUTH && syncSt.err) ? syncSt.err : '';
+  if(AUTH){
+    $('#aWho').textContent = AUTH.user.email;
+    $('#aStatus').textContent = syncSt.busy ? 'Bezig met bewaren…' : syncSt.err ? '⚠️ '+syncSt.err : syncSt.last ? '✔ Online bewaard om '+hhmm(syncSt.last) : '';
+  }
+}
+async function doAuth(kind){
+  const email=$('#aEmail').value.trim(), password=$('#aPass').value;
+  if(!email || !password){ toast('Vul je e-mailadres en wachtwoord in'); return; }
+  const btn=$(kind==='signup'?'#aSignup':'#aLogin'); btn.disabled=true;
+  try{
+    const r = kind==='signup'
+      ? await sb('/auth/v1/signup', {method:'POST', body:JSON.stringify({email, password})}, false)
+      : await sb('/auth/v1/token?grant_type=password', {method:'POST', body:JSON.stringify({email, password})}, false);
+    if(!r || !r.access_token){ toast('Bijna klaar: open de bevestigingsmail en log daarna hier in.', 7000); return; }
+    setAuth(sessionFrom(r)); $('#aPass').value=''; syncSt.err='';
+    const had = Object.keys(S.words).length && !S.owner;
+    await sync();
+    toast(had ? 'Ingelogd ✔ Je voortgang van dit toestel staat nu ook online.' : 'Ingelogd ✔ Je voortgang wordt online bewaard.', 4500);
+  }catch(e){ toast(authMsg(e), 5000); }
+  finally{ btn.disabled=false; }
+}
+async function forgot(){
+  const email=$('#aEmail').value.trim();
+  if(!email){ toast('Vul eerst je e-mailadres in'); return; }
+  try{
+    await sb('/auth/v1/recover?redirect_to='+encodeURIComponent(location.href.split('#')[0]), {method:'POST', body:JSON.stringify({email})}, false);
+    toast('Als dit adres een account heeft, krijg je een mail met een link om een nieuw wachtwoord te kiezen.', 7000);
+  }catch(e){ toast(authMsg(e), 5000); }
+}
+async function newPassword(){
+  const password=$('#aNewPass').value;
+  if(password.length<6){ toast('Kies een wachtwoord van minstens 6 tekens'); return; }
+  try{ await sb('/auth/v1/user', {method:'PUT', body:JSON.stringify({password})}); recovery=false; $('#aNewPass').value=''; renderAcct(); toast('Nieuw wachtwoord bewaard ✔'); sync(); }
+  catch(e){ toast(authMsg(e), 5000); }
+}
+async function logout(){
+  const b=$('#aLogout');
+  if(!b.dataset.armed){
+    b.dataset.armed='1'; b.textContent='Tik nogmaals: uitloggen en dit toestel leegmaken';
+    setTimeout(()=>{ b.dataset.armed=''; b.textContent='Uitloggen'; }, 4000); return;
+  }
+  b.dataset.armed=''; b.textContent='Uitloggen';
+  await sync();
+  if(syncSt.err && AUTH){ toast('Je laatste voortgang staat nog niet online. Probeer het opnieuw als je internet hebt.', 5000); return; }
+  try{ if(AUTH) await sb('/auth/v1/logout', {method:'POST'}); }catch(e){}
+  setAuth(null); S=defaults(); saveLocal(); syncSt.last=0; syncSt.err='';
+  renderAcct(); renderSettings(); toast('Uitgelogd. Je voortgang staat veilig online.');
+}
+async function authFromLink(){   // terugkomst via een link uit een mail (bevestigen of wachtwoord vergeten)
+  if(!SYNC || !/access_token=|error_description=/.test(location.hash)) return;
+  const q = new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null, '', location.pathname + location.search);
+  if(q.get('error_description')){ toast('Deze link werkt niet meer. Vraag een nieuwe aan.', 6000); return; }
+  try{
+    const r = {access_token:q.get('access_token'), refresh_token:q.get('refresh_token'), expires_at:+q.get('expires_at')||0, expires_in:q.get('expires_in')};
+    const u = await fetch(SYNC.url+'/auth/v1/user', {headers:{apikey:SYNC.key, Authorization:'Bearer '+r.access_token}}).then(x=>{ if(!x.ok) throw 0; return x.json(); });
+    setAuth(sessionFrom(r, u));
+    if(q.get('type')==='recovery'){ recovery=true; show('settings'); toast('Kies hieronder een nieuw wachtwoord', 5000); }
+    else toast('E-mailadres bevestigd ✔ Je bent ingelogd.', 4000);
+    sync();
+  }catch(e){ toast('Deze link werkt niet meer. Vraag een nieuwe aan.', 6000); }
+}
+function initAccount(){
+  if(!SYNC){ renderAcct(); return; }
+  $('#aLogin').onclick=()=>doAuth('login');
+  $('#aSignup').onclick=()=>doAuth('signup');
+  $('#aForgot').onclick=forgot;
+  $('#aSetPass').onclick=newPassword;
+  $('#aSyncNow').onclick=()=>sync();
+  $('#aLogout').onclick=logout;
+  $('#homeAcct').onclick=()=>show('settings');
+  document.addEventListener('visibilitychange', ()=>{
+    if(!AUTH) return;
+    if(document.visibilityState==='hidden'){ if(syncTimer) sync(); }
+    else if(Date.now()-syncSt.last > 30000 && (!SES)) sync();   // wijzigingen van een ander toestel ophalen
+  });
+  window.addEventListener('online', ()=>{ if(AUTH) sync(); });
+  renderAcct();
+  authFromLink();
+  if(AUTH) sync();
+}
 
 /* ============================ woorden ============================ */
 const WORDS = [];
@@ -512,19 +726,18 @@ function renderSettings(){
     + LESSONS.filter(l=>st.chapters.includes(l.ch)).map(l=>`<label class="setrow"><span>${l.title} <span class="sub">(${WORDS.filter(w=>w.lk===l.lk).length} woorden)</span></span><input type="checkbox" data-lk="${l.lk}" ${st.offLessons.includes(l.lk)?'':'checked'}></label>`).join('');
 }
 function bindSettings(){
-  const st=S.settings;
-  $('#sLen').onchange=e=>{st.len=+e.target.value;save();};
-  $('#sNew').onchange=e=>{st.newPer=+e.target.value;save();};
-  $('#sGoal').onchange=e=>{st.goal=+e.target.value;save();};
-  $('#sHint').onchange=e=>{st.hint=e.target.checked;save();};
-  $('#sTts').onchange=e=>{st.tts=e.target.checked;save(); if(st.tts && !heVoice) toast('Geen Hebreeuwse stem gevonden op dit toestel. Installeer eventueel Hebreeuws bij Google Spraakservices.',5000);};
+  $('#sLen').onchange=e=>{S.settings.len=+e.target.value;save();};
+  $('#sNew').onchange=e=>{S.settings.newPer=+e.target.value;save();};
+  $('#sGoal').onchange=e=>{S.settings.goal=+e.target.value;save();};
+  $('#sHint').onchange=e=>{S.settings.hint=e.target.checked;save();};
+  $('#sTts').onchange=e=>{S.settings.tts=e.target.checked;save(); if(S.settings.tts && !heVoice) toast('Geen Hebreeuwse stem gevonden op dit toestel. Installeer eventueel Hebreeuws bij Google Spraakservices.',5000);};
   $('#chapList').onchange=e=>{ const lk=e.target.dataset.lk;
-    if(lk){ st.offLessons = e.target.checked ? st.offLessons.filter(x=>x!==lk) : [...st.offLessons, lk];
-      if(!activeWords().length){ st.offLessons=st.offLessons.filter(x=>x!==lk); e.target.checked=true; toast('Kies minstens één les'); }
+    if(lk){ S.settings.offLessons = e.target.checked ? S.settings.offLessons.filter(x=>x!==lk) : [...S.settings.offLessons, lk];
+      if(!activeWords().length){ S.settings.offLessons=S.settings.offLessons.filter(x=>x!==lk); e.target.checked=true; toast('Kies minstens één les'); }
       save(); return; }
     const id=e.target.dataset.ch; if(!id) return;
-    st.chapters = e.target.checked ? [...new Set([...st.chapters,id])] : st.chapters.filter(c=>c!==id);
-    if(!st.chapters.length){ st.chapters=[id]; e.target.checked=true; toast('Kies minstens één hoofdstuk'); }
+    S.settings.chapters = e.target.checked ? [...new Set([...S.settings.chapters,id])] : S.settings.chapters.filter(c=>c!==id);
+    if(!S.settings.chapters.length){ S.settings.chapters=[id]; e.target.checked=true; toast('Kies minstens één hoofdstuk'); }
     save(); renderSettings(); };
   $('#exportBtn').onclick=()=>{
     const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
@@ -534,13 +747,13 @@ function bindSettings(){
   $('#importBtn').onclick=()=>$('#importFile').click();
   $('#importFile').onchange=e=>{
     const f=e.target.files[0]; if(!f) return;
-    f.text().then(t=>{ const d=JSON.parse(t); if(!d.words) throw 0; localStorage.setItem(KEY,t); S=load(); renderSettings(); toast('Voortgang teruggezet ✔'); })
+    f.text().then(t=>{ const d=JSON.parse(t); if(!d.words) throw 0; S=normalize(d); S.epoch=Date.now(); S.owner=AUTH?AUTH.user.id:null; save(); renderSettings(); toast('Voortgang teruggezet ✔'); })
       .catch(()=>toast('Dit bestand kon ik niet lezen'));
     e.target.value='';
   };
   $('#resetBtn').onclick=()=>{
     const b=$('#resetBtn');
-    if(b.dataset.armed){ S=defaults(); save(); b.dataset.armed=''; b.textContent='Alle voortgang wissen'; renderSettings(); toast('Voortgang gewist'); return; }
+    if(b.dataset.armed){ S=defaults(); S.epoch=Date.now(); S.owner=AUTH?AUTH.user.id:null; save(); b.dataset.armed=''; b.textContent='Alle voortgang wissen'; renderSettings(); toast('Voortgang gewist'); return; }
     b.dataset.armed='1'; b.textContent='Zeker weten? Tik nogmaals om te wissen';
     setTimeout(()=>{ b.dataset.armed=''; b.textContent='Alle voortgang wissen'; },4000);
   };
@@ -822,6 +1035,7 @@ function confetti(){
 
 bindSettings();
 show('home');
+initAccount();
 // Toetsenbord open? Dan nog compacter (visualViewport krimpt op Android/iOS)
 if(window.visualViewport){
   const kbCheck=()=>document.body.classList.toggle('kb', visualViewport.height < window.screen.height*0.6);
